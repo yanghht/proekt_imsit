@@ -126,7 +126,7 @@
 .subject-grid .grade-square{width:38px}
 .subject-grid button:hover{box-shadow:inset 0 0 0 1px var(--blue)}
 .cover-stage{display:grid;place-items:center;perspective:1500px;padding-top:12px}
-.journal-cover{
+.cover-stage .journal-cover{
   position:relative;isolation:isolate;overflow:hidden;width:min(410px,94%);aspect-ratio:3/4;display:flex;flex-direction:column;
   justify-content:space-evenly;gap:20px;align-items:center;border-radius:7px 21px 21px 7px;
   background:linear-gradient(90deg,#072658 0%,#23529a 2%,#0a3475 5%,#08285a 6%,transparent 7%),linear-gradient(135deg,#195cc3,#0d367c 80%);
