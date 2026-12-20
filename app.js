@@ -64,6 +64,126 @@ async function request(payload){
   }
   return result
 }
+
+// The sign-in view owns the scene and all its event handlers.
+function mountCampus(){
+ const sky=app.querySelector('.login .illustration')
+ if(!sky)return
+ sky.className='campus-sky'
+ sky.id='sky'
+ const stars=Array.from({length:82},(_,i)=>'<i style="left:'+(i*37.34%99)+'%;top:'+(i*19.84%76)+'%;animation-delay:-'+i%7+'s"></i>').join('')
+ const weather=Array.from({length:44},(_,i)=>'<i style="left:'+((i*37)%99)+'%;--size:'+(3+i%6)+'px;animation-delay:-'+(i*.89)+'s;animation-duration:'+(7+i%9)+'s"></i>').join('')
+ sky.innerHTML=`
+<div id="stars" aria-hidden="true">${stars}</div>
+<div class="top">${logo}
+<div class="sky-tools"><button id="time" title="Время суток"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16.5 12"/></svg><span></span></button><button id="season" title="Время года"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span></span></button><button id="pause" aria-label="Пауза"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></button></div></div>
+<div class="headline"><h1>Цифровой кампус</h1><p>Академический колледж ИМСИТ</p></div>
+<div class="scene"><button id="sun" aria-label="Сменить день и ночь"></button><svg id="campus" aria-hidden="true" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 620" fill="none">
+<defs>
+ <linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#133d97"/><stop offset="1" stop-color="#278ee0"/></linearGradient>
+ <linearGradient id="wall" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9cdaf6"/></linearGradient>
+ <linearGradient id="leaf" x2=".4" y2="1"><stop stop-color="#42d4c6"/><stop offset="1" stop-color="#087fa3"/></linearGradient>
+ <pattern id="win" width="48" height="58" patternUnits="userSpaceOnUse"><path fill="url(#glass)" d="M7 4h31v43H7z"/><path fill="#9adfff" d="M21 4h2v43h-2zM7 17h31v2H7z"/><path fill="#1a559e" d="M4 47h38v3H4z"/><path fill="#fff" opacity=".18" d="M7 4h31L7 36z"/></pattern>
+ <g id="wing">
+ <path fill="url(#wall)" d="M0 0h290v235H0z"/><path fill="url(#win)" d="M0 0h290v231H0z"/>
+ <path stroke="#effcff" stroke-width="8" d="M-5-5h300M-5 112h300M-5 229h300"/>
+ <path fill="#6ba6de" d="M0 0h290v6H0zM0 116h290v4H0z"/>
+<rect class="lit" x="8" y="5" width="29" height="41" fill="url(#light)" style="transition-delay:0s"/><rect class="lit" x="152" y="5" width="29" height="41" fill="url(#light)" style="transition-delay:0.04s"/><rect class="lit" x="56" y="63" width="29" height="41" fill="url(#light)" style="transition-delay:0.08s"/><rect class="lit" x="248" y="63" width="29" height="41" fill="url(#light)" style="transition-delay:0.12s"/><rect class="lit" x="200" y="121" width="29" height="41" fill="url(#light)" style="transition-delay:0.16s"/><rect class="lit" x="8" y="121" width="29" height="41" fill="url(#light)" style="transition-delay:0.2s"/><rect class="lit" x="104" y="179" width="29" height="41" fill="url(#light)" style="transition-delay:0.24s"/><rect class="lit" x="200" y="179" width="29" height="41" fill="url(#light)" style="transition-delay:0.28s"/> </g>
+ <g id="column">
+ <path fill="url(#wall)" d="M-11 0h22l4 211h-30z"/><path fill="#75b7eb" d="M6 0h6l4 211H8z"/>
+ <path fill="#fff" d="M-17 0h34v9h-34zM-15 9h30v6h-30zM-17 206h34v9h-34z"/>
+ </g>
+ <g id="tree"><path fill="url(#leaf)" d="M-8-26C-70-38-27-140-9-159Q0-171 11-156C38-112 65-19-8-26"/>
+ <path stroke="#095391" stroke-width="4" d="M0 0v-122M0-48l24-35M0-76l-18-25"/></g>
+ <g id="round"><path fill="#1288a6" d="M0-29c-45 0-68-47-39-69 1-40 61-40 68-7 41 16 28 76-29 76"/>
+ <circle cx="-16" cy="-87" r="32" fill="#22bcbc"/><path stroke="#0a488e" stroke-width="5" d="M0 0v-97M0-45l23-30M0-65l-22-21"/></g>
+ <g id="lamp"><path stroke="#12498d" stroke-width="5" d="M0 0v-95"/><path fill="#164986" d="M-8 0h16l-4-23h-8zM-9-91H9v8H-9z"/><circle class="lit" cy="-101" r="52" fill="url(#glow)"/><circle cy="-101" r="12" fill="#ffefb5"/></g>
+<radialGradient id="glow"><stop stop-color="#fff5aa" stop-opacity=".85"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient>
+<linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffe4a3"/><stop offset="1" stop-color="#ffad66"/></linearGradient>
+<clipPath id="door"><rect x="389" y="428" width="65" height="64"/></clipPath>
+</defs>
+<circle cx="435" cy="320" r="260" fill="#a5e6ff" opacity=".19"/>
+<circle cx="435" cy="320" r="291" stroke="#fff" stroke-dasharray="4 10" opacity=".3"/>
+
+<g class="float">
+<g class="clouds" fill="white" opacity=".66">
+<path d="M48 154q9-22 40-20c24-53 77-37 84-10q44-4 49 30z"/>
+<path d="M563 188q9-22 39-16c11-32 58-43 76-7 25-2 47 7 52 23z"/>
+<path opacity=".6" d="M197 74q8-11 26-9 27-43 57 0 19-4 26 9z"/></g>
+<g class="birds" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><g transform="translate(280 144) scale(1)"><path d="M-16 -5Q-6 -7 0 2Q5 -8 16 -10"/></g><g transform="translate(321 116) scale(1.15)"><path d="M-16 -5Q-6 -7 0 2Q5 -8 16 -10"/></g><g transform="translate(225 186) scale(0.81)"><path d="M-16 -5Q-6 -7 0 2Q5 -8 16 -10"/></g></g></g><g class="fringe"><path fill="#2479ca" d="M-700 400Q-420 220 -240 362T0 370L100 480V620H-700ZM770 380Q880 259 992 353T1540 291V620H770Z"/><path fill="#104393" d="M-700 445Q-370 331 -260 458T20 490V620H-700ZM820 470Q1010 360 1270 474T1540 380V620H820Z"/></g><g class="building"><path fill="#84c9f8" opacity=".65" d="M0 360v-96h36v46h22v-75h52v40h51v80h504v-60h48v-53h58v72h18v-37h51v230H0"/>
+<path fill="#2479ca" d="M0 412q32-75 79-43 23-58 79-17l566 8q28-37 63-4 22-65 53-32v214H0"/>
+<path fill="#1866b4" d="M0 500h840v120H0z"/>
+<path fill="#79c1ee" d="M0 507h840v28H0zM335 518h191l192 102H132z"/>
+<use href="#wing" transform="translate(40 283) skewY(-6)"/>
+<use href="#wing" transform="translate(511 253) skewY(6)"/>
+<path fill="#4689d2" d="M41 282l44-26 236-28-3 25zM801 282l-45-26-235-28-2 25z"/>
+<path fill="#113b81" d="M265 224h312v271H265z"/>
+<path fill="url(#win)" d="M272 247h293v170H272z"/>
+<path fill="#448ec9" d="M339 419h163v76H339z"/>
+<path fill="url(#glass)" stroke="#eeeaff" stroke-width="3" d="M350 427h141v65H350zM420 427v65M387 427v65M455 427v65"/>
+<g clip-path="url(#door)"><rect x="389" y="428" width="65" height="64" fill="#fff5c9"/><rect class="doorL" x="388" y="426" width="33" height="68" fill="url(#glass)" stroke="white"/><rect class="doorR" x="421" y="426" width="33" height="68" fill="url(#glass)" stroke="white"/></g><path fill="#fff" d="M419 158h3V59h-3z"/><g class="flag"><path fill="#fff" d="M422 59c23-12 44 12 77-1v40c-26 15-53-11-77 0z"/>
+<path fill="#299be1" d="M422 72c23-12 44 12 77-1v14c-26 15-53-11-77 0z"/>
+<path fill="#0b589c" d="M422 86c23-12 44 12 77-1v14c-26 15-53-11-77 0z"/>
+</g><path fill="url(#wall)" d="M247 233l174-95 174 95v20H247z"/>
+<path fill="#1764b3" d="M277 228l144-77 144 77z"/>
+<path stroke="#d4f4ff" stroke-width="4" d="M295 225l126-66 126 66z"/>
+<path fill="#ffda87" d="M390 195l31-13 31 13-31 13zM401 204l20 9 20-9v9q-19 11-40 0z"/>
+<path fill="#fff" d="M256 240h330v38H256z"/>
+<text x="424" y="269" font-family="Arial" font-weight="bold" font-size="29" letter-spacing="9" fill="#1554a3" text-anchor="middle">ИМСИТ</text>
+<path stroke="#70b5e3" stroke-width="6" d="M251 239h340M251 279h340"/>
+<use href="#column" x="281" y="281"/>
+<use href="#column" x="334" y="281"/>
+<use href="#column" x="388" y="281"/>
+<use href="#column" x="454" y="281"/>
+<use href="#column" x="508" y="281"/>
+<use href="#column" x="561" y="281"/>
+<path fill="#d5f1ff" d="M250 494h341v8H250zM238 506h365v8H238zM226 518h389v8H226z"/>
+</g><g class="grove"><g class="tree"><use href="#tree" transform="translate(118 523) scale(1.3)"/></g><g class="tree"><use href="#tree" x="195" y="520"/></g><g class="tree"><use href="#round" transform="translate(41 540) scale(1.7)"/></g>
+<g class="tree"><use href="#tree" transform="translate(744 525) scale(1.4)"/></g><g class="tree"><use href="#round" transform="translate(660 519) scale(1.15)"/></g><g class="tree"><use href="#round" transform="translate(808 541) scale(1.53)"/></g>
+</g><use href="#lamp" x="239" y="554"/><use href="#lamp" x="607" y="554"/>
+<g class="hedges"><path fill="#104393" d="M0 620V497q40-36 79 9 39-24 63 18 30-7 43 15 74 5 120 81zM840 620V483q-48-34-79 22-31-22-53 18-61-14-73 33-72 0-108 64z"/>
+<path fill="#0d337c" d="M0 620v-60q42-31 78 7 63-18 126 53zM840 620v-64q-38-30-85 9-74-17-114 55z"/>
+</g><g class="fringe"><path fill="#0d337c" d="M-700 510Q-502 344 -276 468T82 581L100 620H-700ZM753 620Q875 494 962 500T1540 372V620Z"/><use href="#tree" transform="translate(-104 540) scale(1.3)"/><use href="#round" transform="translate(957 534) scale(1.6)"/></g></svg>
+</div>
+<div class="weather" aria-hidden="true">${weather}</div>`
+ const $=selector=>sky.querySelector(selector),pause=$('#pause')
+ const date=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Moscow',month:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date())
+const part=k=>+date.find(x=>x.type===k).value
+let hour=part('hour'),t=hour<6||hour>=20?3:hour<9?0:hour<17?1:2,s=Math.floor(part('month')%12/3)
+function paint(){
+ sky.dataset.t=t;sky.dataset.s=s
+ for(const [id,title,value] of [['time','Сменить время суток',['Рассвет','День','Закат','Ночь'][t]],['season','Сменить сезон',['Зима','Весна','Лето','Осень'][s]]]){
+ const b=$('#'+id);b.lastElementChild.textContent=value;b.title=title;b.setAttribute('aria-label',title+'. Сейчас '+value)
+ }}
+paint()
+$('#time').onclick=()=>{t=(t+1)%4;paint()}
+$('#season').onclick=()=>{s=(s+1)%4;paint()}
+$('#sun').onclick=()=>{t=t===3?1:3;paint()}
+const body=sky.parentElement
+function stop(flag){
+ body.classList.toggle('still',flag)
+ pause.title=flag?'Продолжить':'Пауза';pause.setAttribute('aria-label',pause.title)
+ if(flag)reset()
+}
+pause.onclick=()=>{body.classList.add('allow');stop(!body.classList.contains('still'))}
+function reset(){sky.style.setProperty('--dx','0px');sky.style.setProperty('--dy','0px')}
+stop(matchMedia('(prefers-reduced-motion: reduce)').matches)
+sky.onpointermove=e=>{if(e.pointerType!='mouse'||body.classList.contains('still'))return
+ sky.style.setProperty('--dx',((e.clientX/sky.clientWidth-.5)*18)+'px')
+ sky.style.setProperty('--dy',((e.clientY/sky.clientHeight-.5)*9)+'px')}
+sky.onpointerleave=reset
+
+}
+async function enterCampus(role){
+ const login=app.querySelector('.login')
+ if(!login||login.classList.contains('still')||!login.querySelector('#sky')||document.hidden)return
+ login.querySelectorAll('.demo button').forEach(button=>button.classList.toggle('chosen',button.dataset.act==='demo:'+role))
+ login.inert=true
+ login.classList.add('enter')
+ window.scrollTo({top:0,behavior:'instant'})
+ await new Promise(done=>setTimeout(done,1120))
+}
+
 function login(){
   if(window.imsitPreview)return previewLogin()
   app.innerHTML=`<div class="login">
@@ -126,7 +246,7 @@ function renderCampus(){
   progressObserver.disconnect()
   document.body.classList.remove('opened')
   me=data.me
-  if(!me){adminReset();oReset();resetProgress();resetJournal();resetRecordFilters();resetSchedule();login();icons();return}
+  if(!me){adminReset();oReset();resetProgress();resetJournal();resetRecordFilters();resetSchedule();login();mountCampus();icons();return}
   if(!selectedDate)selectedDate=data.today
   if(me.role==='dean')return officeRender()
   if(me.role==='admin')return adminRender()
@@ -330,6 +450,7 @@ async function submit(p){
   busy=true
   try{
     data=await request({...p,actor:me?.id})
+    if(p.action==='login'&&data.me)await enterCampus(data.me.role)
     dialog.close()
     if(['login','logout'].includes(p.action)){
       resetFaculty();resetJournal();resetSchedule()
@@ -356,7 +477,7 @@ document.addEventListener('submit',async e=>{
     }catch(err){f.querySelector('.error').textContent=err.message}
     return
   }
-  try{if(me.role==='dean'&&p.action.startsWith('o'))await oForm(p,f);else await submit(p)}catch(err){f.querySelector('.error').textContent=err.message}
+  try{if(me?.role==='dean'&&p.action.startsWith('o'))await oForm(p,f);else await submit(p)}catch(err){f.querySelector('.error').textContent=err.message}
 })
 document.addEventListener('change',e=>{
   const x=e.target
