@@ -75,7 +75,53 @@ function login(){
     ${data.demo?'<div class="divider">Демо-доступ</div><div class="demo">'+Object.entries(roles).map(([k,v],i)=>'<button data-act="demo:'+k+'"><span class="tile t'+i+'">'+icon(roleIcons[i])+'</span>'+v+'</button>').join('')+'</div>':''}
     </div><small>ИМСИТ Campus · Версия 1.5</small></div></div>`
 }
+// Theme preferences are scoped to the signed-in user.
+const themeLabels={light:'Светлая',dark:'Тёмная',mint:'Мята',lilac:'Лаванда',peach:'Персик',aurora:'Северное сияние'}
+function currentTheme(){
+ return Object.hasOwn(themeLabels,data?.theme)?data.theme:data?.me?.role==='dean'&&data.office?.settings?.dark?'dark':'light'
+}
+function paintTheme(name){
+ const root=document.documentElement
+ if(!name){delete root.dataset.theme;return}
+ root.dataset.theme=name
+}
 function render(){
+ paintTheme(data?.me?currentTheme():null)
+ renderCampus()
+ const tools=app.querySelector('main>header .tools')
+ if(tools&&me){
+  tools.insertAdjacentHTML('afterbegin',btnIcon('palette','chooseTheme','Выбрать тему'))
+  icons()
+ }
+}
+function chooseTheme(){
+ const selected=currentTheme()
+ const choices=Object.entries(themeLabels).map(([id,title])=>
+  '<label class="theme-choice" data-swatch="'+id+'">'+
+  '<input type="radio" name="theme" value="'+id+'" '+(id===selected?'checked':'')+'>'+
+  '<span class="theme-preview" aria-hidden="true"><i></i><b></b><em></em></span>'+
+  '<span>'+title+'</span></label>').join('')
+ modal('Тема интерфейса','<form data-action="setTheme"><div class="theme-grid">'+choices+'</div><small>Выберите тему для предпросмотра. Она сохранится для вашей учётной записи'+(window.imsitPreview?' в этом браузере':'')+'.</small><div class="error" role="alert"></div><div class="theme-buttons">'+button('Отмена','close','','soft')+'<button type="submit" class="primary">Применить</button></div></form>')
+ const picker=dialog.querySelector('form')
+ picker.onchange=()=>paintTheme(picker.elements.theme.value)
+ picker.querySelector('input:checked').focus({preventScroll:true})
+ dialog.addEventListener('close',()=>paintTheme(data?.me?currentTheme():null),{once:true})
+}
+async function saveTheme(p,f){
+ if(busy)return
+ busy=true
+ try{
+  const updated=await request({action:'setTheme',actor:me.id,theme:p.theme})
+  data.theme=updated.theme
+  paintTheme(currentTheme())
+  dialog.close()
+  toast('Тема «'+themeLabels[data.theme]+'» сохранена')
+ }catch(e){f.querySelector('.error').textContent=e.message}
+ finally{busy=false}
+}
+
+
+function renderCampus(){
   clearInterval(deskClock)
   progressObserver.disconnect()
   document.body.classList.remove('opened')
@@ -302,6 +348,7 @@ document.addEventListener('submit',async e=>{
   e.preventDefault()
   const f=e.target
   const p={action:f.dataset.action,...Object.fromEntries(new FormData(f))}
+  if(p.action==='setTheme')return saveTheme(p,f)
   if(p.action==='verifyCode'){
     try{
       const info=await request({...p,code:p.code.replaceAll(' ',''),actor:me.id})
@@ -333,6 +380,7 @@ document.addEventListener('click',async e=>{
   const [action,id]=b.dataset.act.split(':')
   try{
     switch(action){
+      case 'chooseTheme':return chooseTheme()
       case 'eye':{
         const x=b.closest('form').elements.pass
         x.type=x.type==='text'?'password':'text'

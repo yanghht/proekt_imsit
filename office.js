@@ -75,14 +75,14 @@ function officeRender(){
  const pins=c.pins.filter(k=>Object.hasOwn(officePages,k))
  const menu=sections.map(([label,...keys],i)=>'<div><button class="o-head" data-act="office:fold_g'+i+'">'+label+icon(c.fold.includes('g'+i)?'chevron-right':'chevron-down')+'</button>'+(!c.mini&&c.fold.includes('g'+i)?'':keys.map(navItem).join(''))+'</div>').join('')
  const body=view()
- app.innerHTML=`<div class="shell office ${c.dark?'night':''} ${c.mini?'compact':''}">
+ app.innerHTML=`<div class="shell office ${c.mini?'compact':''}">
  <aside><div class="o-brand">${logo}${oi(c.mini?'panel-left-open':'panel-left-close','mini',c.mini?'Развернуть меню':'Свернуть меню')}</div>
  <nav>${pins.length?'<div class="o-head">Избранное</div>'+pins.map(navItem).join(''):''}${menu}</nav>
  <div class="bottom">${navItem('profile')}${navItem('settings')}${'<button type="button" data-act="logout" aria-label="Выйти" title="Выйти">'+icon('log-out')+'Выйти</button>'}</div></aside>
  <div class="shade" data-act="menu"></div><main>
  <header>${btnIcon('menu','menu','Меню')}<strong>Деканат</strong>${data.demo?span('Демо','gray'):''}
  <button class="o-find" data-act="office:search">${icon('search')}<span>Поиск по колледжу</span><kbd>Ctrl K</kbd></button>
- <div class="tools">${btnIcon('refresh-cw','refresh','Обновить')}${oi(c.dark?'sun':'moon','dark','Сменить тему')}
+ <div class="tools">${btnIcon('refresh-cw','refresh','Обновить')}
  <div class="bell">${btnIcon('bell','page:notes','Уведомления')}${counter.notes?'<b></b>':''}</div>
  <button class="user" data-act="page:profile">${oAvatar(me)}<div>${esc(c.name||me.name)}<small>${esc(c.job||'Сотрудник деканата')}</small></div></button></div></header>
  <div class="content">${body}</div></main></div>`
@@ -497,7 +497,7 @@ function oSettings(){
  const s=cfg()
  return oTop('Настройки')+oGrid(panel('Профиль и главная',form('oSettings',oField('Отображаемое имя','name',s.name||me.name)+oField('Должность','job',s.job||'Сотрудник деканата')+oField('Почта','mail',s.mail,'email')+
    Object.entries(widgetNames).map(([v,t])=>'<label class="o-line"><input type="checkbox" name="widgets" value="'+v+'" '+(s.widgets.includes(v)?'checked':'')+'>'+t+'</label>').join(''),'Сохранить')),
- panel('Оформление',oFlex(ob(s.dark?'Светлая тема':'Тёмная тема','dark','moon'),ob(s.mini?'Развернуть меню':'Свернуть меню','mini','panel-left'))+'<p>Звёздочка у пункта меню закрепляет его в избранном. Для быстрого поиска используйте Ctrl + K.</p>'))
+ panel('Оформление',oFlex(button('Выбрать тему','chooseTheme','palette','soft'),ob(s.mini?'Развернуть меню':'Свернуть меню','mini','panel-left'))+'<p>Звёздочка у пункта меню закрепляет его в избранном. Для быстрого поиска используйте Ctrl + K.</p>'))
 }
 async function officeAction(id,b){
  const [a,n,k]=id.split('_'),v=Number(n),s=oStudent(v),l=byId(data.lessons,v)
@@ -521,7 +521,6 @@ async function officeAction(id,b){
  const pref=cfg()
  const toggle=(key,val)=>oSettingsSave({[key]:pref[key].includes(val)?pref[key].filter(x=>x!==val):[...pref[key],val]})
  switch(a){
-   case 'dark':return oSettingsSave({dark:!pref.dark})
    case 'mini':{
      const fromPanel=b.closest('.o-brand')
      await oSettingsSave({mini:!pref.mini})

@@ -217,6 +217,7 @@ function cardAction(u,p){
   cardCodes.delete(code)
   return student
 }
+db.exec('CREATE TABLE IF NOT EXISTS ui_theme(uid INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,name TEXT NOT NULL)')
 const adminConsole=administration({db,one,all,run,check,valid})
 const deanOffice=office({db,one,all,run,check,valid,day,note,addUser,minutes,demo})
 const publicFields='id,name,role,gid,active'
@@ -232,7 +233,7 @@ function state(u){
   const lessons=admin?[]:all('SELECT l.*,d.homework FROM lessons l LEFT JOIN lesson_details d ON d.lid=l.id WHERE cid IN ('+ids+') ORDER BY date,time')
   const tasks=admin?[]:all('SELECT * FROM tasks WHERE cid IN ('+ids+') ORDER BY due')
   const tickets=admin||teacher?[]:all('SELECT * FROM tickets WHERE 1=1'+mine+' ORDER BY id DESC')
-  return {office:deanOffice.state(u),me:{id:u.id,name:u.name,login:u.login,role:u.role,gid:u.gid,seen:u.seen},today:day(),demo,users,courses,
+  return {theme:one('SELECT name FROM ui_theme WHERE uid=?',u.id)?.name,office:deanOffice.state(u),me:{id:u.id,name:u.name,login:u.login,role:u.role,gid:u.gid,seen:u.seen},today:day(),demo,users,courses,
     groups:all('SELECT * FROM groups').filter(g=>admin||u.role==='dean'||courses.some(c=>c.gid===g.id)||g.id===u.gid),
     lessons,tasks,tickets,bellTimes,
     faculty:teacher?JSON.parse(one('SELECT body FROM faculty_profile WHERE uid=?',u.id)?.body||'null'):null,
@@ -272,6 +273,11 @@ function scheduleLookup(u,p){
     WHERE l.date=? AND ${column}=? ORDER BY l.time,g.name`,d,p.id)
 }
 function change(u,p){
+  if(p.action==='setTheme'){
+    valid(['light','dark','mint','lilac','peach','aurora'].includes(p.theme),'Неизвестная тема')
+    run('INSERT OR REPLACE INTO ui_theme(uid,name) VALUES(?,?)',u.id,p.theme)
+    return
+  }
   if(/^o[A-Z]/.test(p.action))return deanOffice.edit(u,p)
   const allow=(...roles)=>check(roles.includes(u.role))
   const field=(k,max=150)=>{
@@ -600,6 +606,7 @@ function change(u,p){
 }
 
 const assets={
+  '/themes.css':['themes.css','text/css; charset=utf-8'],
   '/admin.js':['admin.js','text/javascript; charset=utf-8'],
   '/admin.css':['admin.css','text/css; charset=utf-8'],
   '/office.css':['office.css','text/css; charset=utf-8'],
